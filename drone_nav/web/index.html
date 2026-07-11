@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDN Drone Control</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="header-left">
+                <h1>GDN</h1>
+                <span class="subtitle">Drone Navigation</span>
+            </div>
+            <div class="header-center">
+                <span id="flight-mode" class="mode-badge">--</span>
+                <span id="connection-status">Disconnected</span>
+            </div>
+            <div class="header-right">
+                <span id="telemetry-rate">0 Hz</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="column-left">
+                <section id="map-section">
+                    <div class="section-header">
+                        <h2>Map</h2>
+                        <span id="map-coords">0.0, 0.0</span>
+                    </div>
+                    <canvas id="map-canvas" width="600" height="600"></canvas>
+                </section>
+            </div>
+
+            <div class="column-right">
+                <section id="telemetry-section">
+                    <h2>Telemetry</h2>
+                    <div class="telemetry-grid">
+                        <div class="telem-item">
+                            <span class="telem-label">X</span>
+                            <span class="telem-value" id="pos-x">0.00</span>
+                            <span class="telem-unit">m</span>
+                        </div>
+                        <div class="telem-item">
+                            <span class="telem-label">Y</span>
+                            <span class="telem-value" id="pos-y">0.00</span>
+                            <span class="telem-unit">m</span>
+                        </div>
+                        <div class="telem-item">
+                            <span class="telem-label">Z</span>
+                            <span class="telem-value" id="pos-z">0.00</span>
+                            <span class="telem-unit">m</span>
+                        </div>
+                        <div class="telem-item">
+                            <span class="telem-label">HDG</span>
+                            <span class="telem-value" id="pos-heading">0</span>
+                            <span class="telem-unit">°</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="battery-section">
+                    <h2>Battery</h2>
+                    <div class="battery-card">
+                        <div class="battery-header">
+                            <span id="battery-text">--%</span>
+                            <span id="battery-voltage">-- V</span>
+                        </div>
+                        <div id="battery-bar">
+                            <div id="battery-fill"></div>
+                        </div>
+                        <div class="battery-footer">
+                            <span id="battery-current">-- A</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="sensor-section">
+                    <h2>Sensors</h2>
+                    <div id="sensor-list">
+                        <div class="sensor" id="sensor-pixhawk">
+                            <span>Pixhawk</span>
+                            <span class="status-dot off"></span>
+                        </div>
+                        <div class="sensor" id="sensor-lidar">
+                            <span>LiDAR</span>
+                            <span class="status-dot off"></span>
+                        </div>
+                        <div class="sensor" id="sensor-uwb">
+                            <span>UWB</span>
+                            <span class="status-dot off"></span>
+                        </div>
+                        <div class="sensor" id="sensor-opticalflow">
+                            <span>Optical Flow</span>
+                            <span class="status-dot off"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mission-section">
+                    <h2>Mission</h2>
+                    <div class="mission-info">
+                        <div class="mission-row">
+                            <span>Waypoint</span>
+                            <span id="mission-wp">0 / 0</span>
+                        </div>
+                        <div id="mission-progress-bar">
+                            <div id="mission-progress-fill"></div>
+                        </div>
+                        <div class="mission-row">
+                            <span>Status</span>
+                            <span id="mission-status" class="status-idle">Idle</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <div class="bottom-row">
+            <section id="controls-section">
+                <h2>Controls</h2>
+                <div id="control-buttons">
+                    <button id="btn-arm" class="btn btn-danger">ARM</button>
+                    <button id="btn-disarm" class="btn btn-warning" disabled>DISARM</button>
+                    <button id="btn-takeoff" class="btn btn-primary" disabled>TAKEOFF</button>
+                    <button id="btn-land" class="btn btn-danger">LAND</button>
+                    <button id="btn-guided" class="btn btn-info">GUIDED</button>
+                    <button id="btn-stabilize" class="btn btn-secondary">STABILIZE</button>
+                    <button id="btn-loiter" class="btn btn-secondary">LOITER</button>
+                </div>
+                <div class="control-row">
+                    <div class="altitude-control">
+                        <label>Takeoff Alt:</label>
+                        <input type="number" id="takeoff-alt" value="5" min="1" max="30" step="0.5">
+                        <span>m</span>
+                    </div>
+                    <button id="btn-set-wp" class="btn btn-info">Set Waypoints</button>
+                </div>
+                <textarea id="wp-input" rows="3" placeholder='[{"x":10,"y":10,"z":5,"yaw":0}]'></textarea>
+            </section>
+
+            <section id="lidar-section">
+                <div class="section-header">
+                    <h2>LiDAR</h2>
+                    <span id="lidar-count">0 points</span>
+                </div>
+                <canvas id="lidar-canvas" width="400" height="400"></canvas>
+            </section>
+        </div>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    padding: 16px;
+    min-height: 100vh;
+}
+
+#app {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+}
+.header-left { display: flex; align-items: baseline; gap: 10px; }
+.header-left h1 {
+    font-size: 1.3em;
+    color: #58a6ff;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.subtitle { font-size: 0.85em; color: #8b949e; }
+.header-center { display: flex; align-items: center; gap: 12px; }
+.header-right { font-size: 0.85em; color: #8b949e; }
+#telemetry-rate { font-family: monospace; color: #58a6ff; }
+
+#connection-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    background: #3d1a1a;
+    color: #f85149;
+    font-weight: 500;
+}
+#connection-status.connected {
+    background: #0d2818;
+    color: #3fb950;
+}
+.mode-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    background: #1f2937;
+    color: #58a6ff;
+    border: 1px solid #58a6ff33;
+}
+
+/* Main grid */
+main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+}
+.column-left, .column-right { display: flex; flex-direction: column; gap: 12px; }
+
+/* Sections */
+section {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+h2 {
+    font-size: 0.85em;
+    color: #8b949e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* Canvas */
+canvas {
+    display: block;
+    margin: 0 auto;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+}
+#map-canvas { width: 100%; height: auto; }
+#lidar-canvas { width: 100%; height: auto; }
+
+/* Telemetry grid */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.telem-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+}
+.telem-label {
+    font-size: 0.75em;
+    color: #8b949e;
+    font-weight: 600;
+    min-width: 24px;
+}
+.telem-value {
+    font-family: monospace;
+    font-size: 1.2em;
+    color: #58a6ff;
+    font-weight: 700;
+}
+.telem-unit { font-size: 0.75em; color: #484f58; }
+
+/* Battery */
+.battery-card {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 12px;
+}
+.battery-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+#battery-text { font-size: 1.4em; font-weight: 700; color: #3fb950; }
+#battery-voltage { font-size: 0.9em; color: #8b949e; }
+#battery-bar {
+    height: 20px;
+    background: #21262d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+#battery-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.4s ease, background 0.4s ease;
+}
+.battery-footer { text-align: right; font-size: 0.85em; color: #484f58; }
+
+/* Sensors */
+#sensor-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.sensor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    font-size: 0.85em;
+}
+.sensor span:first-child { color: #c9d1d9; }
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+.status-dot.on { background: #3fb950; box-shadow: 0 0 8px #3fb95088; }
+.status-dot.off { background: #21262d; }
+
+/* Mission */
+.mission-info { display: flex; flex-direction: column; gap: 8px; }
+.mission-row { display: flex; justify-content: space-between; font-size: 0.85em; }
+.mission-row span:first-child { color: #8b949e; }
+#mission-progress-bar {
+    height: 6px;
+    background: #21262d;
+    border-radius: 3px;
+    overflow: hidden;
+}
+#mission-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #58a6ff;
+    border-radius: 3px;
+    transition: width 0.4s;
+}
+#mission-status { font-weight: 600; }
+.status-idle { color: #8b949e; }
+.status-active { color: #58a6ff; }
+.status-complete { color: #3fb950; }
+
+/* Bottom row */
+.bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Controls */
+#control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.btn {
+    padding: 8px 16px;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+}
+.btn:hover { filter: brightness(1.3); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; filter: none; transform: none; }
+.btn-danger { background: #3d1a1a; color: #f85149; border-color: #f8514944; }
+.btn-warning { background: #3d2e00; color: #d29922; border-color: #d2992244; }
+.btn-primary { background: #0d2818; color: #3fb950; border-color: #3fb95044; }
+.btn-info { background: #0c2d6b; color: #58a6ff; border-color: #58a6ff44; }
+.btn-secondary { background: #1f2937; color: #8b949e; border-color: #30363d; }
+
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.altitude-control { display: flex; align-items: center; gap: 6px; font-size: 0.85em; color: #8b949e; }
+.altitude-control input {
+    width: 70px;
+    padding: 4px 8px;
+    background: #0d1117;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    font-family: monospace;
+}
+#wp-input {
+    width: 100%;
+    background: #0d1117;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 0.85em;
+    resize: vertical;
+}
+#wp-input:focus { outline: none; border-color: #58a6ff; }
+
+/* Map coords */
+#map-coords { font-family: monospace; font-size: 0.8em; color: #484f58; }
+
+/* Lidar points count */
+#lidar-count { font-family: monospace; font-size: 0.8em; color: #484f58; }
+
+/* Responsive */
+@media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+    header { flex-wrap: wrap; gap: 8px; }
+}
