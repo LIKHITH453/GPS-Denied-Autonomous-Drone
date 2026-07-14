@@ -13,7 +13,7 @@ from navigation.planner import OccupancyGrid, DStarLite
 from navigation.mission import MissionManager
 from drivers.commander import Commander
 from drivers.lidar import RPLidarC1
-from drivers.uwb import UWBReader
+from drivers.uwb import UWBReader, set_anchor_positions
 from interface.web_server import WebServer
 from core.state import SensorState, FailsafeLevel
 from core.fail_safe import FailSafe
@@ -115,7 +115,17 @@ class DroneSystem:
 
     def setup_uwb(self):
         try:
-            self.uwb = UWBReader(jump_threshold=config.POSITION_JUMP_THRESHOLD)
+            from drivers.uwb import set_fixed_tag_z
+
+            set_anchor_positions(config.ANCHOR_POSITIONS)
+            if config.UWB_FIXED_Z is not None:
+                set_fixed_tag_z(config.UWB_FIXED_Z)
+            gf = config.GEOFENCE
+            bounds = (gf["x_min"], gf["x_max"], gf["y_min"], gf["y_max"])
+            self.uwb = UWBReader(
+                jump_threshold=config.POSITION_JUMP_THRESHOLD,
+                position_bounds=bounds,
+            )
             self.uwb.connect(config.UWB_PORT, config.UWB_BAUD)
             self.sensors.last_uwb_time = time.time()
             logger.info(
@@ -234,20 +244,18 @@ class DroneSystem:
             return
         while self.running:
             try:
-                x, y = self.uwb.get_position()
+                x, y, z = self.uwb.get_position()
                 if x is not None and y is not None:
                     self.sensors.last_uwb_time = time.time()
-                    state = self.ekf.get_state()
-                    z = state.get("z", 0.0)
                     self.ekf.update_position(x, y, z)
                     self.sensors.position = (x, y, z)
-                    self.web.state["uwb"] = {"x": x, "y": y}
+                    self.web.state["uwb"] = {"x": x, "y": y, "z": z}
                     if self.conn:
                         self.conn.mav.vision_position_estimate_send(
                             int(time.time() * 1e6),
                             x,
                             y,
-                            z,
+                            z if z else 0,
                             0,
                             0,
                             0,
@@ -258,7 +266,7 @@ class DroneSystem:
                     self._last_web_push = now
             except Exception as e:
                 logger.warning("UWB update error: %s", e)
-            time.sleep(0.02)
+            time.sleep(1.0 / config.CONTROL_RATE_HZ)
 
     def control_loop(self):
         if not self.sensors.connected or not self.commander:
@@ -270,7 +278,7 @@ class DroneSystem:
                 dt = now - self._last_time
                 self._last_time = now
                 if dt > 0.1:
-                    dt = 0.02
+                    dt = 1.0 / config.CONTROL_RATE_HZ
 
                 state = self.ekf.get_state()
                 self.sensors.position = (
@@ -294,7 +302,7 @@ class DroneSystem:
                     self.pid_x.reset_all()
                     self.pid_y.reset_all()
                     self.pid_z.reset_all()
-                    time.sleep(0.05)
+                    time.sleep(1.0 / config.CONTROL_RATE_HZ)
                     continue
 
                 if fs_level == FailsafeLevel.CRITICAL:
@@ -305,7 +313,7 @@ class DroneSystem:
                         logger.error("Land command failed: %s", e)
                     self.web.state["failsafe_level"] = "CRITICAL"
                     self.web.push_state()
-                    time.sleep(0.1)
+                    time.sleep(1.0 / config.CONTROL_RATE_HZ)
                     continue
 
                 if fs_level == FailsafeLevel.CAUTION:
@@ -320,7 +328,7 @@ class DroneSystem:
                         self.commander.send_velocity(0, 0, 0, 0)
                     self.web.state["failsafe_level"] = "CAUTION"
                     self.web.push_state()
-                    time.sleep(0.1)
+                    time.sleep(1.0 / config.CONTROL_RATE_HZ)
                     continue
 
                 if fs_level == FailsafeLevel.DEGRADED:
@@ -389,7 +397,34 @@ class DroneSystem:
             except Exception as e:
                 logger.error("Control loop error: %s", e)
 
-            time.sleep(0.02)
+            time.sleep(1.0 / config.CONTROL_RATE_HZ)
+
+    def _startup_sequence(self):
+        if not self.sensors.connected or not self.commander:
+            logger.error("Cannot start: Pixhawk not connected")
+            return False
+        try:
+            logger.info("Setting GUIDED mode...")
+            self.commander.set_mode("GUIDED")
+            time.sleep(1)
+            logger.info("Arming...")
+            self.commander.arm()
+            time.sleep(1)
+            alt = config.DEFAULT_TAKEOFF_ALT
+            logger.info("Taking off to %.1fm...", alt)
+            self.commander.takeoff(alt)
+            for _ in range(30):
+                time.sleep(0.5)
+                z = self.ekf.get_state().get("z", 0)
+                logger.info("Altitude: %.2fm", -z)
+                if -z >= alt * 0.8:
+                    logger.info("Takeoff complete at %.2fm", -z)
+                    return True
+            logger.warning("Takeoff timeout, continuing anyway")
+            return True
+        except Exception as e:
+            logger.error("Startup sequence failed: %s", e)
+            return False
 
     def start(self):
         logger.info("Starting DroneSystem...")
@@ -412,6 +447,8 @@ class DroneSystem:
             t.start()
             threads.append(t)
 
+        if self.sensors.connected:
+            self._startup_sequence()
         self.control_loop()
 
     def stop(self):

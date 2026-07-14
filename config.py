@@ -16,23 +16,23 @@ UWB_BAUD = 115200
 UWB_TIMEOUT = 1.0
 UWB_LOSS_TIMEOUT = 3.0
 NUM_ANCHORS = 4
-ANCHOR_IDS = [0x00A1, 0x00A2, 0x00A3, 0x00A4]
+ANCHOR_IDS = [0, 1, 2, 3]
 ANCHOR_POSITIONS = {
-    0x00A1: (0.0, 0.0, 2.0),
-    0x00A2: (50.0, 0.0, 2.0),
-    0x00A3: (0.0, 50.0, 2.0),
-    0x00A4: (50.0, 50.0, 2.0),
+    0: (0.0, 0.0, 0.0),
+    1: (0.0, 1.85, 0.0),
+    2: (2.86, 1.85, 0.0),
+    3: (2.86, 0.0, 0.0),
 }
-POSITION_JUMP_THRESHOLD = 5.0
+POSITION_JUMP_THRESHOLD = 2.0
+UWB_FIXED_Z = 0.0
 
 WAYPOINTS = [
-    (5.0, 5.0, 3.0),
-    (25.0, 15.0, 3.0),
-    (35.0, 35.0, 3.0),
-    (15.0, 45.0, 3.0),
-    (5.0, 5.0, 3.0),
+    (1.0, 0.5, 1.0),
+    (2.0, 1.0, 1.0),
+    (1.5, 1.5, 1.0),
+    (1.0, 0.5, 1.0),
 ]
-WAYPOINT_RADIUS = 1.5
+WAYPOINT_RADIUS = 0.5
 WAYPOINT_YAW = 0.0
 
 PID_XY_KP = 1.2
@@ -63,7 +63,8 @@ EK3_SRC1_POSZ = 2
 HEARTBEAT_LOSS_TIMEOUT = 2.0
 OPTFLOW_LOSS_TIMEOUT = 5.0
 
-CONTROL_RATE_HZ = 20
+CONTROL_RATE_HZ = 50
+DEFAULT_TAKEOFF_ALT = 1.0
 VELOCITY_SMOOTHING = 0.3
 
 LOOKAHEAD_MIN = 2.0
@@ -76,7 +77,7 @@ GRID_WIDTH = 100
 GRID_HEIGHT = 100
 OBSTACLE_INFLATION = 0.5
 OCCUPANCY_TIMEOUT = 2.0
-GEOFENCE = {"x_min": -2.0, "x_max": 102.0, "y_min": -2.0, "y_max": 102.0, "z_max": 30.0}
+GEOFENCE = {"x_min": -0.5, "x_max": 3.5, "y_min": -0.5, "y_max": 2.5, "z_max": 3.0}
 
 WEB_HOST = "0.0.0.0"
 WEB_PORT = 5000
